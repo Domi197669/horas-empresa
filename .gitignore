@@ -3,5 +3,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.xlsx
-app/index.zip
+index.zip
 generar_excel.py
