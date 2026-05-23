@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a73e8">
+    <title>Registro de Horas</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="app-title">Registro de Horas</h1>
+            <div class="year-selector">
+                <label for="yearSelect">Año:</label>
+                <select id="yearSelect"></select>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs" id="navTabs">
+            <button class="tab-btn active" data-tab="dashboard">Inicio</button>
+            <button class="tab-btn" data-tab="calendar">Calendario</button>
+            <button class="tab-btn" data-tab="comparativa">Comparativa</button>
+            <button class="tab-btn" data-tab="settings">Config</button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="card summary-card">
+                <h3 id="currentMonthTitle">Resumen Mes Actual</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-label">Tus horas</span>
+                        <span id="yourHoursMonth" class="summary-value">0:00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Horas referencia</span>
+                        <span id="refHoursMonth" class="summary-value">0:00</span>
+                    </div>
+                    <div class="summary-item full">
+                        <span class="summary-label">Balance del mes</span>
+                        <span id="balanceMonth" class="summary-value balance-neutral">0:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card summary-card">
+                <h3>Acumulado Anual</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-label">Tus horas</span>
+                        <span id="yourHoursYear" class="summary-value">0:00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Horas referencia</span>
+                        <span id="refHoursYear" class="summary-value">0:00</span>
+                    </div>
+                    <div class="summary-item full">
+                        <span class="summary-label">Balance acumulado</span>
+                        <span id="balanceYear" class="summary-value balance-neutral">0:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Section -->
+            <div class="card chart-card">
+                <h3>Balance Mensual</h3>
+                <canvas id="balanceChart" height="180"></canvas>
+            </div>
+
+            <div class="card chart-card">
+                <h3>Horas por Mes</h3>
+                <canvas id="hoursChart" height="180"></canvas>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-label">Media diaria</span>
+                    <span id="avgDaily" class="stat-value">0:00</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Mejor mes</span>
+                    <span id="bestMonth" class="stat-value stat-positive">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Peor mes</span>
+                    <span id="worstMonth" class="stat-value stat-negative">-</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Desglose por Mes</h3>
+                <div id="monthlyBreakdown" class="monthly-list"></div>
+            </div>
+
+            <div class="card">
+                <h3>Registrar Da Rápido</h3>
+                <div class="quick-add-form">
+                    <input type="date" id="quickDate">
+                    <div class="time-inputs">
+                        <div class="input-group">
+                            <label>Entrada</label>
+                            <input type="time" id="quickStart" value="07:30">
+                        </div>
+                        <div class="input-group">
+                            <label>Salida</label>
+                            <input type="time" id="quickEnd" value="16:45">
+                        </div>
+                        <div class="input-group">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="quickBreak" value="50" min="0">
+                        </div>
+                    </div>
+                    <button id="quickSaveBtn" class="btn btn-primary">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div id="calendar" class="tab-content">
+            <div class="month-nav">
+                <button id="prevMonth" class="btn-icon">&#9664;</button>
+                <h3 id="calendarMonthTitle">Abril 2026</h3>
+                <button id="nextMonth" class="btn-icon">&#9654;</button>
+            </div>
+            <div class="calendar-grid">
+                <div class="calendar-header">L</div>
+                <div class="calendar-header">M</div>
+                <div class="calendar-header">X</div>
+                <div class="calendar-header">J</div>
+                <div class="calendar-header">V</div>
+                <div class="calendar-header">S</div>
+                <div class="calendar-header">D</div>
+            </div>
+            <div id="calendarDays" class="calendar-grid"></div>
+
+            <div id="dayModal" class="modal hidden">
+                <div class="modal-content">
+                    <h3 id="modalDateTitle">Editar Da</h3>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="dayIsHoliday">
+                            <span>Da festivo / No trabajaste</span>
+                        </label>
+                    </div>
+                    <div id="dayWorkForm">
+                        <div class="form-group">
+                            <label>Horario especial:</label>
+                            <select id="daySchedule">
+                                <option value="custom">Personalizado</option>
+                                <option value="lunes">Lunes normal</option>
+                                <option value="martes">Martes normal</option>
+                                <option value="miercoles">Mircoles normal</option>
+                                <option value="jueves">Jueves normal</option>
+                                <option value="viernes">Viernes normal</option>
+                                <option value="lunes_completo">Lunes completo</option>
+                                <option value="especial_jueves">Especial Jueves Santo</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Hora entrada</label>
+                                <input type="time" id="dayStart">
+                            </div>
+                            <div class="form-group">
+                                <label>Hora salida</label>
+                                <input type="time" id="dayEnd">
+                            </div>
+                            <div class="form-group">
+                                <label>Descanso (min)</label>
+                                <input type="number" id="dayBreak" min="0" value="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="useCustomRef">
+                                <span>Horario referencia personalizado</span>
+                            </label>
+                        </div>
+                        <div id="refCustomForm" class="hidden">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Ref. Entrada</label>
+                                    <input type="time" id="refStart">
+                                </div>
+                                <div class="form-group">
+                                    <label>Ref. Salida</label>
+                                    <input type="time" id="refEnd">
+                                </div>
+                                <div class="form-group">
+                                    <label>Ref. Descanso (min)</label>
+                                    <input type="number" id="refBreak" min="0" value="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="day-preview">
+                            <div class="preview-item">
+                                <span>Tus horas:</span>
+                                <strong id="dayPreviewYours">0:00</strong>
+                            </div>
+                            <div class="preview-item">
+                                <span>Horas referencia:</span>
+                                <strong id="dayPreviewRef">0:00</strong>
+                            </div>
+                            <div class="preview-item">
+                                <span>Balance:</span>
+                                <strong id="dayPreviewBalance" class="balance-neutral">0:00</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="deleteDayBtn" class="btn btn-danger">Eliminar</button>
+                        <button id="cancelDayBtn" class="btn">Cancelar</button>
+                        <button id="saveDayBtn" class="btn btn-primary">Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparativa Tab -->
+        <div id="comparativa" class="tab-content">
+            <div class="card">
+                <h3>Comparativa Mensual</h3>
+                <p class="help-text">Tus horas vs Horas de referencia (compaeros). Balance positivo = trabajas menos.</p>
+                <div class="comp-actions">
+                    <button id="exportExcelBtn" class="btn btn-primary">Exportar a Excel</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="comp-table-wrap">
+                    <table id="compTable" class="comp-table">
+                        <thead>
+                            <tr>
+                                <th>Mes</th>
+                                <th>Tus Horas</th>
+                                <th>Horas Comp.</th>
+                                <th>Diferencia</th>
+                                <th>Das Trab.</th>
+                                <th>Media Da</th>
+                            </tr>
+                        </thead>
+                        <tbody id="compTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card chart-card">
+                <h3>Comparativa Visual</h3>
+                <canvas id="compChart" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <div class="card">
+                <h3>Configuracin de Horarios</h3>
+                <p class="help-text">Define tus horarios habituales y los de tus compaeros como referencia.</p>
+            </div>
+
+            <div class="card">
+                <h3>Tu Horario</h3>
+                <div class="schedule-day">
+                    <div class="day-label">Lunes</div>
+                    <div class="day-fields">
+                        <div class="input-small">
+                            <label>Entrada</label>
+                            <input type="time" id="monStart" value="07:30">
+                        </div>
+                        <div class="input-small">
+                            <label>Salida</label>
+                            <input type="time" id="monEnd" value="16:45">
+                        </div>
+                        <div class="input-small">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="monBreak" value="50" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-day">
+                    <div class="day-label">Martes</div>
+                    <div class="day-fields">
+                        <div class="input-small">
+                            <label>Entrada</label>
+                            <input type="time" id="tueStart" value="07:30">
+                        </div>
+                        <div class="input-small">
+                            <label>Salida</label>
+                            <input type="time" id="tueEnd" value="16:45">
+                        </div>
+                        <div class="input-small">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="tueBreak" value="50" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-day">
+                    <div class="day-label">Mircoles</div>
+                    <div class="day-fields">
+                        <div class="input-small">
+                            <label>Entrada</label>
+                            <input type="time" id="wedStart" value="07:30">
+                        </div>
+                        <div class="input-small">
+                            <label>Salida</label>
+                            <input type="time" id="wedEnd" value="16:45">
+                        </div>
+                        <div class="input-small">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="wedBreak" value="50" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-day">
+                    <div class="day-label">Jueves</div>
+                    <div class="day-fields">
+                        <div class="input-small">
+                            <label>Entrada</label>
+                            <input type="time" id="thuStart" value="07:30">
+                        </div>
+                        <div class="input-small">
+                            <label>Salida</label>
+                            <input type="time" id="thuEnd" value="16:45">
+                        </div>
+                        <div class="input-small">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="thuBreak" value="50" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-day">
+                    <div class="day-label">Viernes</div>
+                    <div class="day-fields">
+                        <div class="input-small">
+                            <label>Entrada</label>
+                            <input type="time" id="friStart" value="07:30">
+                        </div>
+                        <div class="input-small">
+                            <label>Salida</label>
+                            <input type="time" id="friEnd" value="13:00">
+                        </div>
+                        <div class="input-small">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="friBreak" value="15" min="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Horario Compaeros (Referencia)</h3>
+                <div class="schedule-day">
+                    <div class="day-label">Lunes</div>
+                    <div class="day-fields">
+                        <div class="input-small">
+                            <label>Entrada</label>
+                            <input type="time" id="refMonStart" value="07:30">
+                        </div>
+                        <div class="input-small">
+                            <label>Salida</label>
+                            <input type="time" id="refMonEnd" value="18:00">
+                        </div>
+                        <div class="input-small">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="refMonBreak" value="70" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-day">
+                    <div class="day-label">Martes</div>
+                    <div class="day-fields">
+                        <div class="input-small">
+                            <label>Entrada</label>
+                            <input type="time" id="refTueStart" value="08:00">
+                        </div>
+                        <div class="input-small">
+                            <label>Salida</label>
+                            <input type="time" id="refTueEnd" value="18:00">
+                        </div>
+                        <div class="input-small">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="refTueBreak" value="70" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-day">
+                    <div class="day-label">Mircoles</div>
+                    <div class="day-fields">
+                        <div class="input-small">
+                            <label>Entrada</label>
+                            <input type="time" id="refWedStart" value="08:00">
+                        </div>
+                        <div class="input-small">
+                            <label>Salida</label>
+                            <input type="time" id="refWedEnd" value="18:00">
+                        </div>
+                        <div class="input-small">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="refWedBreak" value="70" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-day">
+                    <div class="day-label">Jueves</div>
+                    <div class="day-fields">
+                        <div class="input-small">
+                            <label>Entrada</label>
+                            <input type="time" id="refThuStart" value="08:00">
+                        </div>
+                        <div class="input-small">
+                            <label>Salida</label>
+                            <input type="time" id="refThuEnd" value="18:00">
+                        </div>
+                        <div class="input-small">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="refThuBreak" value="70" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-day">
+                    <div class="day-label">Viernes</div>
+                    <div class="day-fields">
+                        <div class="input-small">
+                            <label>Entrada</label>
+                            <input type="time" id="refFriStart" value="08:00">
+                        </div>
+                        <div class="input-small">
+                            <label>Salida</label>
+                            <input type="time" id="refFriEnd" value="11:15">
+                        </div>
+                        <div class="input-small">
+                            <label>Descanso (min)</label>
+                            <input type="number" id="refFriBreak" value="0" min="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Datos Predefinidos</h3>
+                <button id="loadApril2026Btn" class="btn btn-secondary">
+                    Cargar configuracin Abril 2026
+                </button>
+                <p class="help-text-small">Carga tus horarios y los das especiales de abril 2026</p>
+            </div>
+
+            <div class="card">
+                <h3>Datos</h3>
+                <div class="data-actions">
+                    <button id="saveSettingsBtn" class="btn btn-primary">Guardar Configuracin</button>
+                    <button id="exportDataBtn" class="btn btn-secondary">Exportar Datos (JSON)</button>
+                    <button id="exportExcelSettingsBtn" class="btn btn-secondary">Exportar a Excel</button>
+                    <button id="importDataBtn" class="btn btn-secondary">Importar Datos</button>
+                    <button id="clearAllBtn" class="btn btn-danger">Borrar Todo</button>
+                </div>
+                <input type="file" id="importFile" accept=".json" class="hidden">
+            </div>
+
+            <div class="card">
+                <h3>Informacin</h3>
+                <p class="help-text-small">
+                    Los datos se guardan automticamente en el almacenamiento local de tu navegador.
+                    Para usar en otro dispositivo, exporta tus datos e imptalos.
+                </p>
+            </div>
+        </div>
+
+        <div id="toast" class="toast hidden">
+            <span id="toastMessage">Mensaje</span>
+        </div>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((error) => {
+                    console.log('ServiceWorker error:', error);
+                });
+            });
+        }
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

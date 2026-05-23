@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instrucciones - Registro de Horas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1a73e8;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        h2 {
+            color: #202124;
+            margin: 20px 0 10px;
+            font-size: 18px;
+        }
+        p {
+            color: #5f6368;
+            margin-bottom: 10px;
+        }
+        .step {
+            background: #e8f0fe;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .step-number {
+            display: inline-block;
+            background: #1a73e8;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .btn {
+            display: inline-block;
+            background: #1a73e8;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            margin: 20px 0;
+        }
+        .btn:hover {
+            background: #1557b0;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .feature {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .feature-title {
+            font-weight: 600;
+            color: #202124;
+            margin-bottom: 5px;
+        }
+        code {
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .warning {
+            background: #fff8e1;
+            border-left: 4px solid #f29900;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 0 4px 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📅 Registro de Horas</h1>
+        
+        <p>Aplicación web responsive para controlar tus horas de trabajo y compararlas con el horario de tus compañeros.</p>
+        
+        <a href="index.html" class="btn">🚀 ABRIR APLICACIÓN</a>
+        
+        <h2>📱 Cómo usarla en tu móvil</h2>
+        
+        <div class="step">
+            <span class="step-number">1</span>
+            <strong>Abre la aplicación</strong> en tu navegador móvil
+        </div>
+        
+        <div class="step">
+            <span class="step-number">2</span>
+            <strong>Configura tus horarios</strong> en la pestaña ⚙️ Config
+            <p>Establece tus horarios habituales y los de tus compañeros como referencia.</p>
+        </div>
+        
+        <div class="step">
+            <span class="step-number">3</span>
+            <strong>Registra tus días</strong> en el 📆 Calendario
+            <p>Pulsa cualquier día para editar sus horas de entrada, salida y descanso.</p>
+        </div>
+        
+        <div class="step">
+            <span class="step-number">4</span>
+            <strong>Consulta tus totales</strong> en 📊 Inicio
+            <p>Ve el balance del mes y del acumulado anual en tiempo real.</p>
+        </div>
+        
+        <div class="step">
+            <span class="step-number">5</span>
+            <strong>Instálala como app</strong> (opcional)
+            <p>En Android: Chrome → Menú → Añadir a pantalla de inicio</p>
+            <p>En iPhone: Safari → Compartir → Añadir a pantalla de inicio</p>
+        </div>
+        
+        <h2>✨ Características</h2>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-title">📊 Dashboard</div>
+                <p>Resumen visual del mes actual y acumulado anual</p>
+            </div>
+            <div class="feature">
+                <div class="feature-title">📆 Calendario</div>
+                <p>Vista mensual con colores según el balance de cada día</p>
+            </div>
+            <div class="feature">
+                <div class="feature-title">⚙️ Configurable</div>
+                <p>Personaliza tus horarios y los de referencia</p>
+            </div>
+            <div class="feature">
+                <div class="feature-title">💾 Datos locales</div>
+                <p>Se guardan automáticamente en tu navegador</p>
+            </div>
+            <div class="feature">
+                <div class="feature-title">📤 Exportar</div>
+                <p>Exporta tus datos como archivo JSON</p>
+            </div>
+            <div class="feature">
+                <div class="feature-title">📥 Importar</div>
+                <p>Carga tus datos en cualquier dispositivo</p>
+            </div>
+        </div>
+        
+        <h2>📋 Datos predefinidos de Abril 2026</h2>
+        
+        <p>La aplicación incluye un botón para cargar automáticamente:</p>
+        <ul style="margin-left: 20px; color: #5f6368;">
+            <li>Día 2 (Jueves Santo): Horario especial 7:30-14:00</li>
+            <li>Día 3 (Viernes Santo): Festivo</li>
+            <li>Día 6: Horario completo</li>
+        </ul>
+        
+        <div class="warning">
+            <strong>⚠️ Nota:</strong> Tus datos se guardan en el almacenamiento local del navegador. Si borras los datos del navegador, perderás tu historial. Usa la opción de exportar periódicamente.
+        </div>
+        
+        <h2>🔧 Para ejecutar en local</h2>
+        
+        <p>Si quieres usarla desde tu propio ordenador:</p>
+        
+        <div class="step">
+            <code>cd "C:\Users\domin\Desktop\Horas de empresa\app"</code>
+        </div>
+        
+        <div class="step">
+            <code>python -m http.server 8000</code>
+        </div>
+        
+        <div class="step">
+            Abre en tu navegador: <code>http://localhost:8000</code>
+        </div>
+        
+        <a href="index.html" class="btn">🚀 ABRIR APLICACIÓN</a>
+    </div>
+</body>
+</html>
